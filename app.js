@@ -93,7 +93,16 @@ function render(){
  }
  if([8,9,10].includes(id)&&received.has(favorite))return location.replace('#/screen/tf-18')
  lessonMode=id===7&&['praise','secret','exchange'].includes(location.hash.split('/')[3])&&money>=price&&!cutoff()?location.hash.split('/')[3]:''
- root.innerHTML=view(id)
+ const k=tourStep()
+ if(id===23&&k==='explore')exploring=true
+ if(![23,24,25,26].includes(id))exploring=false
+ if(endSteps[k]===id&&id!==23&&!cutoff())postPurchase(k)
+ else root.innerHTML=view(id)
+ if(exploring&&id===23){
+  root.classList.add('exploring')
+  root.querySelector('header button').dataset.a='done'
+  root.querySelector('.pair').insertAdjacentHTML('afterend',btn('done','Что дальше?'))
+ }
  if(lessonMode)highlightCabinet()
  if(id===8||id===9)guideFocus()
  if(id===7)root.querySelector('header button').dataset.a='11'
@@ -110,6 +119,15 @@ root.onclick=e=>{
  let a=e.target.closest('[data-a]')?.dataset.a
  if(e.target.matches('.shade'))return root.querySelector('.shade .close')?.click()
  if(!a||num()!==id)return
+ if(lessonMode==='exchange'&&a==='12')return location.replace('#/screen/tf-12/guided')
+ if(root.classList.contains('closingTour')||exploring&&id===23){
+  if(Object.hasOwn(endSteps,a))return visitStep(a)
+  if(a==='nextTasks')return location.replace('#/screen/tf-18')
+  if(a==='7')return location.replace('#/screen/tf-07')
+  if(a==='gift')return visitStep('explore')
+  if(a==='cup'||a==='15')return location.replace('#/screen/tf-'+a.replace('cup','27')+'/tour')
+ }
+ if(tourStep()==='tour'&&a==='7')return visitStep(id===15?'won':'more')
  if(a==='thanks')return location.replace(chosen===favorite&&!cutoff()?'#/screen/tf-07/praise':available().length?'#/screen/tf-18':'#/screen/tf-22')
  if(a==='showTickets')return location.replace('#/screen/tf-07/secret')
  if(a==='reveal')return location.replace('#/screen/tf-07/exchange')
@@ -180,7 +198,7 @@ if(a==='buy'){
  if(cutoff()||purchaseLocked)return
  purchaseLocked=true
  if(money<price*q)return go(14)
- bought=q;count+=q;money-=q*price;return go(13)
+ bought=q;count+=q;money-=q*price;return tourStep()==='guided'?visitStep('won'):go(13)
 }
 const route={tasks:18,cup:stage,gift:23}
 if(route[a])return go(route[a])
@@ -423,8 +441,32 @@ function highlightCabinet(){
 }
 
 
+const tourStep=()=>location.hash.split('/')[3]
+const endSteps={won:13,draw:7,more:7,explore:23,done:7}
+const visitStep=k=>location.replace('#/screen/tf-'+String(endSteps[k]).padStart(2,'0')+'/'+k)
+let exploring=false
+function postPurchase(k){
+ const steps={
+ won:['buyInfo',count===2?'Вот теперь у тебя уже два билета!':'Теперь у тебя '+count+' '+(count<5?'билета':'билетов')+'!', 'Чем больше билетов, тем больше шансов выиграть автомобиль!','А когда розыгрыш?','draw'],
+ draw:['cup','Самое интересное — в прямом эфире!',dateLabel()+' в 19:00 МСК выберем финалистов. В «Итогах» смотри эфир и проверяй свой результат.','А что ещё можно выиграть?','more'],
+ more:['gift','Думаешь, у нас только машина?','Загляни в «Призы»! Там наушники, умные часы, техника для дома и ещё куча подарков.','Посмотреть призы','explore'],
+ done:['tasks','Ну всё, теперь ты знаешь все мои секреты!','Заглядывай почаще за новыми заданиями. Копи алмазы и меняй их на билеты, чтобы увеличить шансы на победу!','За новыми заданиями','nextTasks']
+ }
+ const [target,title,body,label,action]=steps[k]
+ root.classList.add('closingTour',k)
+ root.innerHTML=cabinet()+`<div class="coach closingCoach">${close(7)}<section class="bubble" id="instruction"><strong>${title}</strong><p>${body}</p></section>${cat}${btn(action,label)}</div>`
+ const focus=root.querySelector(k==='won'?'.wallet [data-a="15"]':'nav [data-a="'+target+'"]')
+ focus.classList.add('spotlight')
+ focus.setAttribute('aria-describedby','instruction')
+ for(const node of root.querySelectorAll('[data-a]'))if(!node.closest('.coach')&&node!==focus)node.inert=true
+}
+
 let lessonMode=''
 const lessonEntry=id===7&&['praise','secret','exchange'].includes(location.hash.split('/')[3])
+if(endSteps[tourStep()]===id||tourStep()==='guided'){
+ chosen=favorite;savedCourse=courses[0][1];award();q=1
+ if(tourStep()!=='guided'){count=2;money=350}
+}
 if(id===21||lessonEntry){chosen=favorite;savedCourse=courses[0][1]}
 if(lessonEntry||[21,37].includes(id))award()
 if(id===22)received=new Set(available())

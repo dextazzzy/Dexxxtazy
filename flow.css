@@ -157,3 +157,16 @@ article.job{margin:0;padding:12px 10px;gap:9px;border-radius:16px;min-height:92p
 @keyframes cloakOpen{from{clip-path:inset(0 23%)}to{clip-path:inset(0)}}
 }
 .secret .bubble strong{text-wrap:balance}
+.closingTour .hero .cat{visibility:hidden}
+.closingCoach .cat{top:105px;width:164px;left:calc(50% - 82px)}
+.closingCoach .bubble{top:276px;right:16px;text-align:center}
+.closingCoach .bubble:before{left:calc(50% - 10px);top:-9px}
+.closingCoach .cta{position:absolute;top:694px;left:16px;width:calc(100% - 32px)}
+.closingTour .spotlight{background:white;border-radius:18px}
+.won .closingCoach .cat{width:138px;left:calc(50% - 69px);top:54px}
+.won .bubble{top:222px}
+.won .spotlight{padding:7px}
+.exploring .pair img{height:64px}
+.exploring .pair+.cta{margin-top:12px}
+.won .closingCoach .cat{top:82px}.won .closingCoach .cta{top:504px}
+.exploring .pair .tile{padding-block:5px}.exploring .pair+.cta{margin-top:9px}
