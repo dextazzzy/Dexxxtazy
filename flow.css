@@ -128,3 +128,24 @@ article.job{margin:0;padding:12px 10px;gap:9px;border-radius:16px;min-height:92p
 @media(max-width:365px){.bubble strong{font-size:19px}.bubble p{font-size:14px}.s10 article{padding:12px;gap:8px}.s10 article em{width:36px}.s9 .bubble{left:18px}}
 
 .job [data-a="job10"]{width:110px}.s9 .coach .cat{top:556px}.s10 aside{padding:8px;text-align:center}
+
+:is(.praise,.exchange) .hero .cat{visibility:hidden}
+.afterJob{display:flex;flex-direction:column;align-items:center;padding:0 18px}
+.afterJob .bubble{position:relative;inset:auto;align-self:stretch}
+.afterJob .bubble:before{top:-9px;left:calc(50% - 10px)}
+.afterJob .cat{position:static;width:205px;margin:92px auto 20px}
+.afterJob .cta{margin-top:152px}
+.merchant{position:relative;width:292px;max-width:100%;margin:52px auto 14px}
+.merchant>img:first-child{display:block;width:100%}
+.merchant .ticket{position:absolute;width:20%;animation:pop .32s backwards}
+.merchant .ticket:nth-child(2){top:60%;left:16%;transform:rotate(17deg)}
+.merchant .ticket:nth-child(3){top:72%;left:9%;transform:rotate(6deg);animation-delay:.09s}
+.merchant .ticket:nth-child(4){top:60%;right:16%;transform:rotate(-4deg);animation-delay:.15s}
+.merchant .ticket:nth-child(5){top:72%;right:9%;transform:rotate(6deg);animation-delay:.22s}
+.exchange .bubble{padding:16px 18px}
+.exchange .wallet .cta{animation:invite 1s ease-out 2}
+@keyframes invite{50%{box-shadow:0 0 0 5px #bd8bff70}}
+@media(prefers-reduced-motion:reduce){.merchant .ticket,.exchange .wallet .cta{animation:none}}
+@media(max-width:365px){.merchant{width:252px}.afterJob .cat{width:175px}.afterJob .cta{margin-top:176px}}
+
+.afterJob .cta{position:absolute;top:688px;width:calc(100% - 36px);margin:0}
