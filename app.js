@@ -27,11 +27,10 @@ const welcome=()=>`<section class="welcome scene">${close('01')}${cat}${gem}</se
 ${btn('03','Присоединиться '+icon('next'))}</section>`
 const cabinet=()=>`<header>${btn('01',icon('back'),'round','Назад')}<strong>ТуторФест</strong><i></i>${btn('26','?','round','О фестивале')}</header>
 <section class="hero scene" data-a="24" role="button" tabindex="0"><small>${icon('cup')} Главный приз</small><h1>CHANGAN UNI-S</h1>${car}${cat}
-<div class="timer">До розыгрыша <i></i><b>89 д</b><b>14 ч</b><b>32 м</b></div></section>
+<div class="timer">До отбора <i></i><b>89 д</b><b>14 ч</b><b>32 м</b></div></section>
 <section class="wallet"><div class="row"><div role="button" tabindex="0" data-a="16">${gem}<div>Алмазы<strong>${money}</strong></div></div><div role="button" tabindex="0" data-a="15">${ticket}<div>Билеты<strong>${count}</strong></div></div></div>
 ${money>=price?btn('12','Купить билеты'):btn('tasks','К заданиям')}</section>
-<nav>${[['tasks','Задания'],['cup','Итоги'],['gift','Призы']].map(([k,t])=>btn(k,icon(k)+t,'tile')).join('')}</nav>
-<h2>Задания</h2><article id="tasks" data-a="19" role="button" tabindex="0"><em>${icon('book')}</em><div><b>Пройди 5 уроков</b><p>${received.has(0)?5:3} из 5 уроков</p><progress max="5" value="${received.has(0)?5:3}"></progress></div><small>+50 ${gem}</small></article>`
+<nav>${[['tasks','Задания'],['cup','Итоги'],['gift','Призы']].map(([k,t])=>btn(k,icon(k)+t,'tile')).join('')}</nav>`
 const modal=()=>`<div class="shade"><section role="dialog" aria-label="Покупка билетов" class="sheet">${close('07')}<div class="stub">${ticket}</div><h1>Купить билеты</h1><p>1 билет = ${price} алмазов</p>
 <section class="receipt"><div>Твой баланс<b>${money} ${gem}</b></div>
 <div>Количество<div class="counter">${btn('-', '−','round','Уменьшить')}<strong>${q}</strong>${btn('+','+','round','Увеличить')}</div></div>
@@ -40,8 +39,8 @@ ${btn('buy','Купить '+q+(q===1?' билет':q<5?' билета':' бил�
 
 const box=art('gift-box'),openBox='<img class="opened" alt="" src="assets/gift-box-open.png">'
 const phase=+new URLSearchParams(location.search).get('phase')
-const num=()=>Number(location.hash.split('-').pop())||1
-let id=num(),timer,step=phase||1,bought=2,confirmed=false,won=false
+const num=()=>Number(location.hash.split('-').pop().split('/')[0])||1
+let id=num(),timer,step=phase||1,bought=2
 const go=n=>location.hash='/screen/tf-'+String(n).padStart(2,'0')
 const next=(n,t='Далее')=>btn(n,t+' '+icon('next'))
 const dots=n=>`<div class="steps">${[1,2,3].map(i=>`<b class="${i===n?'lit':'off'}"></b>`).join('')}</div>`
@@ -68,25 +67,16 @@ default:return more(n)
 }}
 function render(){
  clearTimeout(timer)
+ if(id===20||(id===19&&received.has(chosen)))return location.replace("#/screen/tf-18")
  root.className='s'+id+(id===5&&!phase?' live':'')
  if(id===41&&retried)return location.replace('#/screen/tf-13')
+ if(id===25){
+  const key=location.hash.split('/')[3]
+  prize=Object.hasOwn(products,key)?key:'phones'
+ }
  root.innerHTML=view(id)
  if(id===7)root.querySelector('header button').dataset.a='11'
- if(stage===27&&id===7&&hasSchedule)root.querySelector('.timer').textContent='Эфир сегодня в 19:00 МСК'
-
- if(id===28){
-  const until=Date.now()+60000
-  timer=setInterval(()=>{
-   const left=Math.ceil((until-Date.now())/1000)
-   if(left<=0){clearInterval(timer);stage=33;go(33)}
-   else root.querySelector('.timeleft').textContent='0:'+String(left).padStart(2,'0')
-  },1000)
- }
- if(late)root.querySelectorAll('.timer b:first-of-type').forEach(e=>e.textContent='3 д')
- if(cutoff()){
- root.querySelectorAll('[data-a="12"],[data-a="14"]').forEach(b=>{b.disabled=true;b.textContent='Покупка завершена'})
- root.querySelectorAll('.timer').forEach(e=>e.textContent=stage>=34?'Розыгрыш завершён':'Приём билетов завершён')
- }
+ applySeason()
  if(id===5&&!phase)timer=setTimeout(()=>{if(step<6){step++;render()}else go(6)},[0,650,700,700,650,650,1400][step])
  if(id===12){
  root.querySelector('[data-a="-"]').disabled=q<=1
@@ -99,12 +89,7 @@ root.onclick=e=>{
  let a=e.target.closest('[data-a]')?.dataset.a
  if(e.target.matches('.shade'))return root.querySelector('.shade .close')?.click()
  if(!a||num()!==id)return
- if(+a===30&&id===29&&stage===32)return go(32)
- if(+a===19){chosen=0;if(received.has(0))return go(20)}
  if(a.startsWith('job')){chosen=+a.slice(3);return go(19)}
- if(+a===33)stage=33
- if(+a===34)stage=34
- if(+a===36)stage=36
  if(+a===12&&money<100)return go(14)
  if(+a)return go(+a)
  if(a==='+'||a==='-'){q+=a==='+'?1:-1;return render()}
@@ -116,23 +101,23 @@ onkeydown=e=>{if(e.key==='Escape')root.querySelector('.shade .close, .close, hea
 
 
 function tour(n){
-const hints=['Выполняй задания и копи алмазы','Узнай, кто вышел в финал','Посмотри все подарки']
+const hints=['Выполняй задания и копи алмазы','Следи за отбором в эфире','Посмотри все подарки']
 const tips=n===9?`<div class="hints">${hints.map(t=>`<b>${t}</b>`).join('')}</div>`:`<section class="speech"><strong>${n===8?'Добро пожаловать на ТуторФест!':'Твой первый билет уже здесь!'}</strong><p>${n===8?'Я покажу, где искать задания, призы и твои билеты.':'Нажми на счётчик, чтобы увидеть все свои билеты и их номера.'}</p></section>${cat}`
 return cabinet()+`<div class="shade guide">${close(7)}${tips}<footer>${dots(n-7)}${next(n===10?7:n+1,n===10?'Понятно':'Далее')}</footer></div>`
 }
 function returnHome(last=false){
-return home().replace(/<section class="promo scene">[\s\S]*?<\/section>/,`<section class="return scene"><small>${icon('gift')} ТуторФест</small><h1>${last?'До розыгрыша<br><span>3 дня</span>':'Снова на<br><span>ТуторФест!</span>'}</h1><p>${last?'Загляни в кабинет и проверь свои билеты.':'Выполняй задания и получай больше билетов.'}</p>${last?car:cat}${next(7,'В кабинет')}</section>`)
+return home().replace(/<section class="promo scene">[\s\S]*?<\/section>/,`<section class="return scene"><small>${icon('gift')} ТуторФест</small><h1>${last?'До отбора<br><span>3 дня</span>':'Снова на<br><span>ТуторФест!</span>'}</h1><p>${last?'Загляни в кабинет и проверь свои билеты.':'Выполняй задания и получай больше билетов.'}</p>${last?car:cat}${next(7,'В кабинет')}</section>`)
 }
 const panel=(pic,title,desc)=>`<section class="panel">${pic}<h1>${title}</h1><p>${desc}</p></section>`
 
-const purchases=()=>Array.from({length:count},(_,i)=>card(ticket,'Демо № 00'+(i+1),i?'Куплен за 100 алмазов':'Подарок ТуторФеста')).join('')
+const purchases=()=>Array.from({length:count},(_,i)=>card(ticket,'Билет № '+String(i+1).padStart(3,'0'),i||newSeason?'Куплен за 100 алмазов':'Подарок ТуторФеста')).join('')
 function more(n){
 switch(n){
 case 8:case 9:case 10:return tour(n)
 case 11:return returnHome()
 case 13:return purchaseSummary()
 case 14:return sheet(gem,'Не хватает алмазов',`Для покупки нужно 100 алмазов. У тебя ${money}, осталось собрать ещё ${100-money}.`,next(18,'К заданиям'))
-case 15:return page('Мои билеты',panel(ticket,'Билетов в розыгрыше — '+count,'Все билеты участвуют в розыгрыше ТуторФеста.')+purchases()+next(money<100?14:12,'Купить билеты'))
+case 15:return page('Мои билеты',panel(ticket,'Билетов в розыгрыше — '+count,count?'Все билеты участвуют в розыгрыше ТуторФеста.':'Обменяй алмазы на первый билет нового сезона.')+purchases()+next(money<100?14:12,'Купить билеты'))
 case 16:return tasksView(true)
 
 default:return rest(n)
@@ -161,61 +146,111 @@ const catalog=()=>page('Призы',`<section data-a="24" role="button" tabindex
 function rest(n){
 switch(n){
 case 18:return available().length?tasksView(false):rest(22)
-case 19:return taskPage(received.has(chosen))
-case 20:return taskPage(true)
-case 21:return sheet(gem,'+'+task()[3]+' алмазов','За задание «'+task()[1]+'». Теперь на балансе '+money+' алмазов.',next(12,'Купить билеты')+link(available().length?18:22,'К заданиям'),7,rest(20))
+case 19:return taskPage()
+case 21:return sheet(gem,'+'+task()[3]+' алмазов','За задание «'+task()[1]+'». Теперь на балансе '+money+' алмазов.',next(12,'Купить билеты')+link(available().length?18:22,'К заданиям'),available().length?18:22,rest(18))
 case 22:return page('Задания',panel(cat,'Все задания выполнены','Сейчас новых заданий нет. Загляни в кабинет, чтобы проверить свой баланс.')+next(7,'В кабинет'))
 case 23:return catalog()
-case 24:return page('Главный приз',`<section class="scene detail">${car}</section>`+panel('','CHANGAN UNI-S','Для участия в розыгрыше нужен билет ТуторФеста. Финал пройдёт очно.')+card(ticket,'Мои билеты','В розыгрыше — '+count,15)+next(money>=100?12:14,'Купить билеты')+link(26,'Правила участия'),23)
-case 25:return sheet(prizePic(),prizeName(),products[prize][2]+' Для участия в розыгрыше нужен билет фестиваля.',next(15,'Мои билеты')+link(26,'Правила участия'),23,catalog())
-case 26:return page('Правила участия',card(icon('tasks'),'Выполняй задания','Выбирай активности на TutorPlace и получай алмазы.')+card(gem,'Собирай алмазы','Обменивай каждые 100 алмазов на один билет.')+card(ticket,'Участвуй в розыгрыше','Смотри свои билеты в кабинете. Результаты отбора появятся в разделе «Итоги».')+card(icon('cup'),'Очный финал','Финалистам нужно присутствовать лично.')+`<p class="note">Порядок отбора и условия получения призов будут указаны в официальных правилах.</p>`+next(7,'В кабинет'))
+case 24:return prizePage('car')
+case 25:return prizePage(prize)
+case 26:return page('Правила участия',card(icon('tasks'),'Выполняй задания','Выбирай активности на TutorPlace и получай алмазы.')+card(gem,'Собирай алмазы','Обменивай каждые 100 алмазов на один билет.')+card(ticket,'Участвуй в розыгрыше','Сбор билетов длится три месяца. Сразу после него в прямом эфире выберем финалистов.')+card(icon('cup'),'Очный финал','Финалисты подтверждают участие и приезжают лично. Для остальных сразу стартует новый сезон.')+`<p class="note">Порядок отбора и условия получения призов будут указаны в официальных правилах.</p>`+next(7,'В кабинет'))
 default:return results(n)
 }}
 
 function events(a){
- if(a==='finish'){award();return go(20)}
- if(Object.hasOwn(products,a)){prize=a;return go(25)}
+ if(a==='finish'&&id===19&&!received.has(chosen)){award();return location.replace('#/screen/tf-21')}
+ if(Object.hasOwn(products,a))return location.hash='/screen/tf-25/'+a
  return later(a)
 }
 
 
-let retried=false,stage=id===40?34:id>=27&&id<=36?id:27
-const late=id===39,hasSchedule=id===27
-const cutoff=()=>stage>=28
 
-const finalist=()=>page('Результаты отбора',liveInfo()+panel(cat,'Ты в финале!','Поздравляем! Твой билет прошёл отбор на очный финал ТуторФеста.')+card(icon('cup'),'Что дальше','Для участия в финале нужно присутствовать лично.')+ (confirmed?card(icon('tasks'),'Участие подтверждено','Сегодня в 19:00 МСК.'):next(31,'Подтвердить участие'))+link(33,'К трансляции'),29)
-const winnerRow=(pic,prize,name)=>card(pic,prize,name)
-const winners=()=>page('Итоги розыгрыша',`<section class="scene win"><small>${icon('cup')} Главный приз</small>${car}<h2>CHANGAN UNI-S</h2><b>${won?'Твой выигрыш':'Анна К.'}</b></section><h2>Другие победители</h2>`+winnerRow(headphones,'Наушники','Михаил Р.')+winnerRow(clock,'Смарт-часы','Ольга Л.')+`<p class="note">Демонстрационные результаты</p>`+(won?next(35,'Мой выигрыш'):next(36,'Моё участие')))
+const oldLinks={28:33,29:27,34:27}
+const outcome=new URLSearchParams(location.search).get('outcome')==='next'?32:30
+let retried=false,stage=oldLinks[id]||(id===40?30:[30,31,32,33,35,36].includes(id)?id:27)
+let newSeason=false
+const late=id===39
+const cutoff=()=>stage!==27
+const seasonTitle=()=>newSeason?'Сезон 2':'Сезон 1'
+const dateLabel=()=>newSeason?'1 сентября':'1 июня'
+const seasonArt=(tag,pic)=>`<section class="scene seasonal"><small>${tag}</small>${pic}</section>`
+const seasonInfo=(title,text)=>`<section class="seasonCopy"><h1>${title}</h1><p>${text}</p></section>`
+const startNext=()=>next('season','В новый сезон')
+function startSeason(){
+ if(newSeason||![32,35,36].includes(stage))return
+ stage=27
+ newSeason=true
+ count=0
+ received.clear()
+ location.replace('#/screen/tf-07')
+}
+function applySeason(){
+ if(oldLinks[id])return location.replace('#/screen/tf-'+oldLinks[id])
+ if(newSeason&&[30,31,32,33,35,36,40].includes(id))return location.replace('#/screen/tf-07')
+ if(stage===31&&id===30)return location.replace('#/screen/tf-31')
+ if(id===33&&stage!==33)return location.replace('#/screen/tf-'+stage)
+ if(id===33)timer=setTimeout(()=>{stage=outcome;location.replace('#/screen/tf-'+outcome)},15000)
+ if(id===7&&[32,35,36].includes(stage)){startSeason();return}
+ if(newSeason&&id===7)root.querySelector('header strong').textContent='ТуторФест · 2'
+ if(late&&!newSeason)root.querySelectorAll('.timer b:first-of-type').forEach(e=>e.textContent='3 д')
+ if(!cutoff())return
+ root.querySelectorAll('[data-a="12"],[data-a="14"]').forEach(b=>{b.disabled=true;b.textContent='Сбор билетов завершён'})
+ const status={33:'Идёт эфир',30:'Ты в финале!',31:'Участие подтверждено'}
+ root.querySelectorAll('.timer').forEach(e=>e.textContent=status[stage]||'Сезон завершён')
+ const primary=root.querySelector('.wallet .cta')
+ if(primary){primary.disabled=false;primary.dataset.a=stage;primary.textContent=stage===33?'Смотреть эфир':'К очному финалу'}
+}
 function results(n){
- switch(n){
-case 27:return page('Итоги',liveInfo()+panel(icon('cup'),'Скоро в эфире','Смотри розыгрыш автомобиля и других призов в прямом эфире.')+next(33,'К трансляции')+link(15,'Мои билеты'))
-case 28:return page('Финал',liveInfo()+panel(ticket,'До эфира <span class="timeleft">1:00</span>','Приём билетов завершён. Твои билеты уже в розыгрыше.')+next(33,'К трансляции')+link(15,'Мои билеты'))
- case 29:return page('Итоги',liveInfo()+next(33,'К трансляции')+link(30,'Мой результат')+'<h2>Участники финала</h2>'+['Анна К.','Михаил Р.','Ольга Л.'].map(v=>card(icon('cup'),v,'Финалист')).join('')+'<p class="note">Демонстрационный список</p>')
- case 30:return finalist()
- case 31:return sheet(icon('cup'),'Подтверди участие','Сможешь присутствовать на финале лично сегодня в 19:00 МСК?',next('confirm','Да, буду лично')+link(30,'Решу позже'),30,finalist())
-case 32:return page('Итоги отбора',liveInfo()+panel(cat,'Спасибо за участие!','В этот раз твои билеты не прошли отбор. Посмотри финал вместе с нами.')+next(33,'К трансляции')+link(29,'Финалисты'))
-case 33:return broadcast()
- case 34:return winners()
- case 35:return sheet(car,'Ты выиграл<br>CHANGAN UNI-S!','Поздравляем с главным призом! Порядок получения приза смотри в официальных правилах. Подробности появятся в кабинете.',next(34,'Все победители'),34,winners())
- case 36:return page('ТуторФест',panel(cat,'Фестиваль завершён','Спасибо, что учился вместе с нами и участвовал в ТуторФесте!')+card(ticket,'Твоё участие','Билетов в розыгрыше — '+count,15)+card(icon('cup'),'Победители','Итоги розыгрыша',34)+next(11,'На главную'))
- default:return misc(n)
- }}
+switch(n){
+case 27:return page('Итоги',`<section class="scene airDate"><small>${seasonTitle()} · Идёт сбор билетов</small><h1>${dateLabel()}</h1><strong>19:00 МСК</strong><p>Выбор финалистов в прямом эфире</p></section>`
+ +card(ticket,'Собирай билеты','Сезон длится три месяца. Каждый билет участвует в отборе.',15)
+ +card(icon('play'),'Смотри прямой эфир','Начнём сразу после закрытия сбора билетов. Подарки получат все зрители.')
+ +card(icon('cup'),'Выйди в финал','Финалисты встретятся лично, чтобы разыграть CHANGAN UNI-S.')
+ +next(money>=100?12:14,'Купить билеты')+link(15,'Мои билеты'))
+case 33:return page('Выбор финалистов',`<section class="scene stream"><small>● &nbsp; В эфире</small>${car}${cat}</section>`
+ +seasonInfo('Кто выйдет в финал?','Прямо сейчас выбираем участников очного финала. Твои билеты уже в розыгрыше.')
+ +card(box,'Подарок каждому зрителю','В эфире расскажем, как его получить.')
+ +card(ticket,'Твои билеты','В отборе — '+count,15)
+ +'<p class="note">Твой результат появится здесь после эфира.</p>')
+case 30:return page('Очный финал',seasonArt('Сезон 1 · Итоги отбора',cat)
+ +seasonInfo('Ты в финале!','Твой билет прошёл отбор. Теперь ты можешь выиграть CHANGAN UNI-S на очном финале.')
+ +card(icon('cup'),'Нужно быть лично','Подтверди, что готов приехать. Дату и место сообщим в кабинете.')
+ +next('confirm','Подтвердить участие')+link(7,'Решу позже'))
+case 31:return page('Очный финал',seasonArt('Сезон 1 · Финалист',car)
+ +seasonInfo('Участие подтверждено!','Ждём тебя на очном финале ТуторФеста. Здесь появятся дата, адрес и время встречи.')
+ +card(icon('tasks'),'Что дальше','После очного финала тебе откроется следующий сезон.')
+ +next(7,'В кабинет'))
+case 32:return page('Итоги отбора',seasonArt('Сезон 2 уже начался',cat)
+ +seasonInfo('Впереди новый сезон!','К сожалению, ты не попал в этот финал. Но мы уже запустили новый сезон ТуторФеста.')
+ +card(ticket,'Новый шанс на победу','Выполняй задания и собирай билеты для следующего отбора.')
+ +startNext())
+case 35:return page('Итоги финала',seasonArt('Сезон 1 · Главный приз',car)
+ +seasonInfo('Ты выиграл<br>CHANGAN UNI-S!','Поздравляем с победой в очном финале! Все налоги за выигрыш берём на себя.')
+ +card(icon('gift'),'Как получить автомобиль','Подробности появятся в твоём кабинете.')
+ +startNext())
+case 36:return page('Итоги финала',seasonArt('Сезон 1 · Очный финал',cat)
+ +seasonInfo('Спасибо за участие!','Ты дошёл до очного финала ТуторФеста. Теперь тебе открыт новый сезон.')
+ +card(ticket,'Сезон 2 уже идёт','Собирай билеты и участвуй в следующем отборе.')
+ +startNext())
+default:return misc(n)
+}}
+
 function later(a){
- if(a==='confirm'){confirmed=true;return go(30)}
+ if(a==='confirm'){stage=31;return location.replace('#/screen/tf-31')}
+ if(a==='season')return startSeason()
  if(a==='retry'&&id===41&&!retried){retried=true;return action('buy')}
 }
-won=id===35
+
 
 const notices={
 37:[gem,'Задание выполнено!','Ты прошёл 5 уроков. На баланс ТуторФеста начислено 50 алмазов.',21,'Мой баланс'],
 38:[icon('tasks'),'Новые задания','Загляни на ТуторФест, выполняй задания и пополняй баланс алмазов.',18,'К заданиям'],
-40:[icon('cup'),'Итоги ТуторФеста','Результаты розыгрыша опубликованы. Узнай, кто выиграл автомобиль и другие призы.',34,'Смотреть итоги']
+40:[icon('cup'),'Отбор завершён','Мы выбрали участников очного финала ТуторФеста. Узнай, прошёл ли твой билет.',30,'Мой результат']
 }
 function notice(n){
 const [pic,title,desc,target,label]=notices[n]
 return returnHome().replace(/<section class="return scene">[\s\S]*?<\/section>/,`<section class="notice">${close(11)}<small>${pic} ТуторФест</small><h2>${title}</h2><p>${desc}</p>${next(target,label)}</section>`)
 }
-const skeletons={7:[320,144,84,100],18:[140,90,90,90,90,90],23:[300,180,56],15:[170,88,88,88]}
+const skeletons={7:[320,144,84],18:[140,90,90,90,90,90],23:[300,180,56],15:[170,88,88,88]}
 const requested=Number(new URLSearchParams(location.search).get('load')),loading=skeletons[requested]?requested:7
 function skeleton(key){
 return `<div class="skeleton" aria-busy="true" aria-label="Загрузка"><header><i></i></header>${skeletons[key].map((h,i)=>`<section style="height:${h}px" class="${i===0&&h>250?'large':''}"><b></b><div><i></i><i></i></div></section>`).join('')}</div>`
@@ -250,17 +285,18 @@ const task=()=>challenges[chosen]
 const available=()=>challenges.map((_,i)=>i).filter(i=>!received.has(i))
 function taskRow(i){
  const [symbol,title,desc,value,label,v,total]=challenges[i]
+ if(received.has(i))return `<article class="job finished"><em>${icon(symbol)}</em><div><b>${title}</b><p>Награда на балансе</p></div><span>✓ Выполнено</span></article>`
  return `<article class="job"><em>${icon(symbol)}</em><div><b>${title}</b><p>${desc}</p>${total?`<div class="mini"><progress max="${total}" value="${v}"></progress>${v}/${total}</div>`:''}</div><section><b>${gem}+${value}</b>${btn('job'+i,v?'Продолжить':label,'miniBtn')}</section></article>`
 }
 function tasksView(short){
- const list=available()
+ const list=short?available():[...Array.from(received).reverse(),...available()]
  const intro=short?`<div class="funds">${gem}<div><strong>${money} алмазов</strong><p>100 алмазов = 1 билет</p></div></div><h2>Доступные задания</h2>`:
  `<section class="earn"><div><small>${gem} ${money} алмазов</small><h1>Зарабатывай<br>алмазы</h1><p>Выбирай задания и получай<br>алмазы за активность</p></div>${box}</section>`
  return page(short?'Мои алмазы':'Задания',intro+(list.length?`<div class="jobs">${list.slice(0,short?4:10).map(taskRow).join('')}</div>`:'<p>Все задания выполнены</p>')+(short?next(18,'Все задания'):list.length>5?'<p class="scrollTip">Всего заданий — '+list.length+' · Листай вниз ↓</p>':''))
 }
-function taskPage(finished){
+function taskPage(){
  const [symbol,title,desc,value,label,v,total]=task()
- return page(finished?'Задание выполнено':'Задание',panel(finished?cat:icon(symbol),finished?'Готово!':title,finished?'Награда за задание «'+title+'» уже на балансе.':desc)+(total?progressBlock(finished?total:v):'')+card(gem,finished?'Начислено':'Награда',value+' алмазов')+(finished?next(21,'Посмотреть баланс'):next('finish',label))+link(18,'Все задания'),18)
+ return page('Задание',panel(icon(symbol),title,desc)+(total?progressBlock(v):'')+card(gem,'Награда',value+' алмазов')+next('finish',label)+link(18,'Все задания'),18)
 }
 function award(){
  if(!received.has(chosen)){received.add(chosen);money+=task()[3]}
@@ -274,16 +310,32 @@ const products={
  lamp:['Умная лампа',null,'Для комфортного освещения рабочего места.']
 }
 const productArt=k=>products[k][1]||`<img alt="" src="assets/${k}.png">`
-const prizeName=()=>products[prize][0]
-const prizePic=()=>productArt(prize)
+
+const stories={
+ car:['В пятницу после работы — за город!','Высокая посадка и хороший обзор пригодятся и в городе, и на просёлке.','В просторный багажник поместятся чемоданы, самокат и корзина для пикника.','Подключи смартфон и включи любимый плейлист. Можно ехать!'],
+ phones:['Любимая музыка на весь день','Включи лекцию по дороге на работу или подкаст на прогулке.','Мягкие амбушюры охватывают уши. Удобно слушать целый урок подряд.','Вечером устрой домашний киносеанс, пока все спят.'],
+ watch:['Тренировки в твоём ритме','Следи за шагами и замечай, сколько проходишь за обычный день.','Запускай тренировку с запястья и смотри, сколько времени уже в движении.','Проверяй уведомления, не доставая телефон из сумки.'],
+ speaker:['Скажи, что включить','Начни утро с любимой песни, пока завариваешь кофе.','Попроси поставить таймер или узнать погоду, даже если руки заняты.','Вечером включи звуки дождя и дай себе несколько минут тишины.'],
+ fryer:['Ужин с хрустящей корочкой','Запекай овощи и готовь курицу с минимумом масла.','Две корзины позволяют готовить основное блюдо и гарнир одновременно.','Выбери режим и займись своими делами. Стоять у плиты не придётся.'],
+ massager:['Пауза после тренировки','После пробежки удели пару минут икрам и бёдрам.','Выбирай комфортную интенсивность массажа и меняй её по ощущениям.','Компактный массажёр легко взять в спортзал или в поездку.'],
+ lamp:['Свой свет для каждого занятия','Направь свет на тетрадь, когда конспектируешь новый урок.','Настрой яркость и оттенок под себя. Для работы — поярче, для вечернего чтения — потеплее.','Управляй светом со смартфона, не вставая с дивана.']
+}
+function prizePage(key){
+ const main=key==='car'
+ const [lead,...points]=stories[key]
+ return page(main?'Главный приз':'Дополнительный приз',`<section class="scene rewardArt">${main?car:productArt(key)}</section>
+ <section class="story"><h1>${main?'CHANGAN UNI-S':products[key][0]}</h1><b>${lead}</b>
+ ${points.map(t=>`<p>${t}</p>`).join('')}
+ <div>${main?'Все налоги за выигрыш берём на себя':'Для участия нужен билет ТуторФеста'}</div></section>
+ ${card(ticket,'Мои билеты','В розыгрыше — '+count,15)}
+ ${next(money>=100?12:14,'Купить билеты')}${link(26,'Правила участия')}`,23)
+}
+
 function purchaseSummary(){
  return sheet(ticket,bought===1?'Билет добавлен!':'Билеты добавлены!',`<span class="gain">+${bought} ${bought===1?'билет':bought<5?'билета':'билетов'}</span>`,`<section class="totals"><b>Теперь у тебя</b><div class="row"><div>${gem}<div>Алмазы<strong>${money}</strong></div></div><div>${ticket}<div>Билеты<strong>${count}</strong></div></div></div></section>`+next(15,'Мои билеты'))
 }
 
 
-const schedule=late?'Через 3 дня · 19:00 МСК':'Сегодня в 19:00 МСК' 
-const liveInfo=()=>`<section class="liveInfo"><small>${icon('play')} Трансляция финала</small><h1>${schedule}</h1><p>Демонстрационное расписание</p></section>`
-const broadcast=()=>page('Трансляция финала',`<section class="scene stream"><small>Демоэфир</small>${car}${cat}</section>`+panel('','Финал ТуторФеста','Сегодня · 19:00 МСК. Здесь будет прямая трансляция розыгрыша главного приза.')+next(29,'Участники финала')+link(34,'Результаты розыгрыша'))
-if([20,21,37].includes(id))award()
+if([21,37].includes(id))award()
 if(id===22)received=new Set(available())
 render()
