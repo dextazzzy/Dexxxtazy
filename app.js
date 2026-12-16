@@ -38,7 +38,8 @@ const modal=()=>`<div class="shade"><section role="dialog" aria-label="Поку�
 ${btn('buy','Купить '+q+(q===1?' билет':q<5?' билета':' билетов'))}</section></div>`
 
 const box=art('gift-box'),openBox='<img class="opened" alt="" src="assets/gift-box-open.png">'
-const phase=+new URLSearchParams(location.search).get('phase')
+const requestedPhase=Number(new URLSearchParams(location.search).get('phase'))
+const phase=[1,2,3,4,5,6].includes(requestedPhase)?requestedPhase:0
 const num=()=>Number(location.hash.split('-').pop().split('/')[0])||1
 let id=num(),timer,step=phase||1,bought=2
 const go=n=>location.hash='/screen/tf-'+String(n).padStart(2,'0')
@@ -51,22 +52,38 @@ const link=(n,t)=>btn(n,t,'link')
 function onboarding(n){
 return `<section class="welcome scene">${close('01')}${cat}${n===3?gem:box}</section><section class="intro">${dots(n-1)}${n===3?`<h1>Как <span>участвовать?</span></h1>${card(icon('tasks'),'Выполняй задания','Выбирай то, что тебе интересно') }${card(gem,'Копи алмазы','Обменивай их на билеты розыгрыша')}${next(4)}`:`<h1>У меня для тебя<br><span>подарок!</span></h1><p>Открой коробку и узнай,<br>что внутри.</p>${next(5,'Открыть подарок')}`}</section>`
 }
-function reveal(k){
-return onboarding(4)+`<div class="shade reveal"><section role="dialog" class="burst s${k}">${close(4)}<div class="magic">${k<2?box:openBox}${k>=3?ticket:''}</div>${k>=4?'<h1>Твой первый билет!</h1>':''}${k>=5?Array.from({length:20},(_,j)=>`<u style="left:${4+j*4.8}%;top:${8+(j*47)%54}%;transform:rotate(${j*43}deg)"></u>`).join(''):''}${k===6?next(6,'Забрать билет'):''}</section></div>`
+
+function reveal(){
+ return onboarding(4)+`<div class="shade reveal"><section role="dialog" aria-modal="true" aria-label="Подарок ТуторФеста" class="burst">${close(4)}<div class="magic">${box}</div></section></div>`
 }
+function advanceGift(k){
+ const dialog=root.querySelector('.burst')
+ const magic=dialog.querySelector('.magic')
+ dialog.className='burst s'+k
+ if(k===2)magic.innerHTML=openBox
+ if(k===3){
+  magic.insertAdjacentHTML('beforeend',ticket)
+  dialog.querySelector('.close').dataset.a='8'
+ }
+ if(k===4)dialog.insertAdjacentHTML('beforeend',Array.from({length:20},(_,j)=>`<u style="left:${4+j*4.8}%;top:${9+(j*47)%42}%;transform:rotate(${j*43}deg)"></u>`).join(''))
+ if(k===5)dialog.insertAdjacentHTML('beforeend','<h1>Твой первый билет!</h1>')
+ if(k===6)dialog.insertAdjacentHTML('beforeend','<p>Мы дарим тебе первый билет. Он уже участвует в розыгрыше призов ТуторФеста!</p>'+next(8,'Перейти в кабинет'))
+ if(!phase&&k<6) timer=setTimeout(()=>advanceGift(k+1),[0,650,700,700,650,650][k])
+}
+
 function view(n){
 switch(n){
 case 1:return home()
 case 2:return welcome()
 case 3:case 4:return onboarding(n)
-case 5:return reveal(step)
-case 6:return sheet(ticket,'Поздравляем!','Первый билет достался тебе бесплатно. Он уже участвует в розыгрыше ТуторФеста.',next(8,'В кабинет'),7,onboarding(4))
+case 5:return reveal()
 case 7:return cabinet()
 case 12:return cabinet()+modal()
 default:return more(n)
 }}
 function render(){
  clearTimeout(timer)
+ if(id===6)return location.replace("#/screen/tf-05")
  if(id===20||(id===19&&received.has(chosen)))return location.replace("#/screen/tf-18")
  root.className='s'+id+(id===5&&!phase?' live':'')
  if(id===41&&retried)return location.replace('#/screen/tf-13')
@@ -77,7 +94,7 @@ function render(){
  root.innerHTML=view(id)
  if(id===7)root.querySelector('header button').dataset.a='11'
  applySeason()
- if(id===5&&!phase)timer=setTimeout(()=>{if(step<6){step++;render()}else go(6)},[0,650,700,700,650,650,1400][step])
+ if(id===5)for(let k=1;k<=step;k++)advanceGift(k)
  if(id===12){
  root.querySelector('[data-a="-"]').disabled=q<=1
  root.querySelector('[data-a="+"]').disabled=q>=Math.max(1,Math.floor(money/price))
