@@ -1,0 +1,57 @@
+*{box-sizing:border-box}body{margin:0;background:#e5e2ee;--ink:#18132e;--purple:#7024e8;--muted:#665f78;--soft:#eee5ff;color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.25px}
+main{width:min(100%,390px);min-height:844px;margin:auto;background:#f8f7fc;padding:0 16px 24px;position:relative}
+header,button,small,article,aside,nav,.row,.timer,.steps,.receipt div,.receipt strong,.receipt b,.row>div{display:flex;align-items:center;gap:8px}
+header{height:80px;gap:12px}i,article>div{flex:1}strong{font-size:22px;font-weight:800;letter-spacing:-.8px}span,em,article small{color:var(--purple)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button{border:0;background:white;justify-content:center;cursor:pointer;font:inherit;font-weight:650;color:inherit;padding:0}
+button:active{transform:scale(.97)}button:disabled{opacity:.38;cursor:default}
+.avatar,.round,em,.stub{display:grid;place-items:center;border-radius:50%;width:40px;height:40px}
+.avatar,em,.stub,aside,article small{background:var(--soft);color:var(--purple)}
+.cta{border-radius:16px;color:white;background:linear-gradient(110deg,#852ff6,#6015db);height:54px;width:100%;box-shadow:0 5px 12px #5715c022;font-size:17px;position:relative}
+.scene{position:relative;background:center/100% 100% url(references/approved/assets/festival.png);border-radius:24px;text-align:center;color:white;padding:24px 16px;text-shadow:0 2px 10px #50168766}
+.scene img,.close{position:absolute}
+small{background:#5713bade;width:fit-content;border-radius:20px;margin:auto;padding:6px 12px;font-weight:650;gap:6px}
+small svg{width:16px;height:16px}h1,h2,p{margin:0}h1{font-size:32px;line-height:1.08;letter-spacing:-1.2px;font-weight:850;margin:12px 0}
+
+.promo{height:366px;padding:12px;background:white;color:var(--ink);text-shadow:none;box-shadow:0 3px 14px #28124b08}
+.promo:before{content:"";position:absolute;inset:113px 0 60px;background:center/100% 100% url(references/approved/assets/festival.png);mask-image:linear-gradient(transparent,#000 27%,#000 83%,transparent)}
+.promo small{background:var(--soft);color:var(--purple);padding:4px 12px}
+.promo h1{font-style:italic;font-size:34px;line-height:1;margin:5px 0}
+.promo>div{position:relative;font-size:14px;line-height:1.2;font-weight:500}
+.promo .car{width:58%;bottom:69px;left:22%}
+.promo .cat{width:32%;left:-1%;bottom:65px}
+.promo .gift-box{width:21%;right:0;bottom:79px}
+.promo .prizes{width:18%;right:10%;bottom:64px}
+.promo .cta{position:absolute;bottom:12px;left:16px;width:calc(100% - 32px)}
+.hero{color:var(--ink);text-shadow:none}
+.hero h1{color:#5011bb}
+.welcome .cat,.promo .cat,.stub img{filter:none}
+.diamond{transform:scale(1.36)}
+.ticket{transform:scale(1.18)}
+h2{font-size:22px;letter-spacing:-.7px;margin:24px 0 12px}
+article,.wallet,.tile{background:white;border-radius:20px;padding:16px;box-shadow:0 3px 14px #28124b08}
+article{gap:12px}em{width:48px;height:48px;border-radius:16px}p{color:var(--muted)}article p{font-size:14px;margin-top:4px}
+progress{display:block;width:100%;height:6px;margin-top:10px;border:none;appearance:none}progress::-webkit-progress-bar{background:#eeeaf6;border-radius:8px}progress::-webkit-progress-value{background:var(--purple);border-radius:8px}
+.welcome{margin:0 -16px;height:422px;border-radius:0}.close{top:20px;right:20px;color:var(--ink);z-index:1;background:#ffffffed}
+.welcome .cat{width:296px;bottom:42px;left:calc(50% - 148px)}.welcome .ticket{width:66px;left:7%;top:36%;transform:rotate(-14deg)}.welcome .diamond{width:60px;right:6%;top:62%;transform:rotate(15deg)}
+.intro,.sheet{position:relative;border-radius:32px 32px 0 0;background:white;text-align:center;padding:24px;min-height:454px}
+.intro{margin:-32px -16px -24px}.steps,aside{justify-content:center}.steps b{height:7px;width:7px;border-radius:8px;background:#ded7ed}.steps b:first-child{width:24px;background:var(--purple)}
+.intro h1{margin:28px 0 16px}.intro p{line-height:1.5}aside{margin:24px 0 32px;height:60px;border-radius:16px}aside img{width:36px}
+.hero{height:320px;padding-top:18px}.hero h1{font-style:italic;font-size:30px}.hero .car{width:224px;left:calc(50% - 112px);bottom:68px}
+.timer{position:absolute;bottom:12px;left:12px;right:12px;background:#fffffff2;color:var(--ink);text-shadow:none;border-radius:16px;padding:10px 12px;font-size:14px;font-weight:600;gap:5px}
+.timer b{padding:5px 8px;color:var(--purple);background:var(--soft);border-radius:9px}
+.wallet,nav{margin-top:14px}.row{margin-bottom:14px}.row>div{width:50%;font-size:14px;color:var(--muted);padding-left:8px;gap:12px}.row>div+div{border-left:1px solid #eeeaf6;padding-left:24px}.row img{width:44px}.row strong{display:block;color:var(--ink);line-height:1.1;margin-top:3px}
+.tile{flex:1;flex-direction:column;font-size:14px;padding:13px 0}.tile svg{color:var(--purple);width:26px;height:26px}article small{margin:0}small img{width:20px}
+.shade{position:absolute;inset:0;background:#18073980;backdrop-filter:blur(5px);display:flex;align-items:end}
+.sheet{width:100%;padding-bottom:36px}.sheet .close,.counter button{background:#f4f1fa}.stub{width:80px;height:80px;margin:auto}.stub img{width:76px}.sheet h1{font-size:28px;margin:16px 0 8px}
+.receipt{background:#f8f7fc;border-radius:20px;padding:4px 16px;margin:24px 0}
+.receipt>div{justify-content:space-between;padding:16px 0}.receipt img{width:26px}.receipt>div:last-child{border-top:2px dashed #ded8ea}.counter{gap:16px!important}.counter button{color:var(--purple);background:white;font-size:24px}.receipt strong{font-size:20px}
+output{position:absolute;bottom:24px;left:16px;right:16px;padding:16px;background:var(--ink);color:white;border-radius:16px;text-align:center}
+@media(max-width:370px){.promo h1,.hero h1,.intro h1{font-size:26px}.timer,.tile,article,aside{font-size:12px}.timer b{padding:5px}.cta{font-size:15px}.sheet,.intro{padding-inline:16px}.welcome .cat{width:74%;left:13%}}
+
+.hero small{color:white}.hero{background-size:100% 88%;background-position:top;background-repeat:no-repeat;background-color:#ead8ff}.hero:after{content:"";position:absolute;inset:78% 0 0;background:linear-gradient(transparent,#ead8ff 45%);border-radius:0 0 24px 24px}.hero .timer,.hero .car{z-index:1}
+.hero{isolation:isolate}
+.sheet img{transform:none}.stub img{width:80px}.receipt img{width:32px;height:26px;object-fit:cover}
+
+.hero .cat{width:108px;left:1px;bottom:62px;z-index:2}
+.intro>p+.cta{margin-top:64px}
