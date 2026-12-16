@@ -92,7 +92,7 @@ function render(){
   prize=Object.hasOwn(products,key)?key:'phones'
  }
  if([8,9,10].includes(id)&&received.has(favorite))return location.replace('#/screen/tf-18')
- lessonMode=id===7&&['praise','exchange'].includes(location.hash.split('/')[3])&&money>=price&&!cutoff()?location.hash.split('/')[3]:''
+ lessonMode=id===7&&['praise','secret','exchange'].includes(location.hash.split('/')[3])&&money>=price&&!cutoff()?location.hash.split('/')[3]:''
  root.innerHTML=view(id)
  if(lessonMode)highlightCabinet()
  if(id===8||id===9)guideFocus()
@@ -111,7 +111,8 @@ root.onclick=e=>{
  if(e.target.matches('.shade'))return root.querySelector('.shade .close')?.click()
  if(!a||num()!==id)return
  if(a==='thanks')return location.replace(chosen===favorite&&!cutoff()?'#/screen/tf-07/praise':available().length?'#/screen/tf-18':'#/screen/tf-22')
- if(a==='showTickets')return location.replace('#/screen/tf-07/exchange')
+ if(a==='showTickets')return location.replace('#/screen/tf-07/secret')
+ if(a==='reveal')return location.replace('#/screen/tf-07/exchange')
  if(lessonMode&&+a===7)return location.replace('#/screen/tf-07')
  if(id===8&&a==='tasks')return go(9)
  if(id===10&&a.startsWith('save')&&!received.has(favorite)){
@@ -399,14 +400,19 @@ function rewardWindow(){
 }
 function cabinetCoach(mode){
  const offer=mode==='exchange'
+ if(mode==='secret')return cabinet()+`<div class="coach afterJob">${close(7)}<div class="merchant"><img src="assets/mascot-secret.png" alt="Кот придерживает закрытый плащ"></div><section class="bubble"><strong>Пс-с… Хочешь, покажу кое‑что?</strong></section>${btn('reveal','Что? 😳','cta')}</div>`
  const portrait=offer?`<div class="merchant"><img src="assets/mascot-merchant.png" alt="Кот показывает билетики на подкладке плаща">${ticket.repeat(4)}</div>`:cat
- const speech=offer?`<strong>Пс-с… Алмазы есть?</strong><p>У меня тут билетики. По ${price} алмазов за штуку. Ну что, по лапам?</p>`:
+ const speech=offer?`<strong>Не бойся! Алмазики есть?</strong><p>У меня тут билетики. По ${price} алмазов за штуку. Ну что, по лапам?</p>`:
  `<strong>Отличное начало!</strong><p>Первое задание позади, награда уже у тебя. Заглядывай в «Задания» почаще — там постоянно появляются новые!</p>`
  return cabinet()+`<div class="coach afterJob">${close(7)}${portrait}<section class="bubble" id="instruction">${speech}</section>${offer?'':btn('showTickets','А что делать с алмазами?','cta')}</div>`
 }
 function highlightCabinet(){
  const offer=lessonMode==='exchange'
  root.classList.add(lessonMode)
+ if(lessonMode==='secret'){
+  for(const node of root.querySelectorAll('[data-a]'))if(!node.closest('.coach'))node.inert=true
+  return
+ }
  const focus=root.querySelector(offer?'.wallet':'nav [data-a="tasks"]')
  focus.classList.add('spotlight')
  const action=offer?focus.querySelector('button'):focus
@@ -418,7 +424,7 @@ function highlightCabinet(){
 
 
 let lessonMode=''
-const lessonEntry=id===7&&['praise','exchange'].includes(location.hash.split('/')[3])
+const lessonEntry=id===7&&['praise','secret','exchange'].includes(location.hash.split('/')[3])
 if(id===21||lessonEntry){chosen=favorite;savedCourse=courses[0][1]}
 if(lessonEntry||[21,37].includes(id))award()
 if(id===22)received=new Set(available())

@@ -149,3 +149,11 @@ article.job{margin:0;padding:12px 10px;gap:9px;border-radius:16px;min-height:92p
 @media(max-width:365px){.merchant{width:252px}.afterJob .cat{width:175px}.afterJob .cta{margin-top:176px}}
 
 .afterJob .cta{position:absolute;top:688px;width:calc(100% - 36px);margin:0}
+.secret .hero .cat{visibility:hidden}
+.secret .afterJob .cta{position:static;width:100%;margin-top:16px}
+.secret .bubble{text-align:center}
+@media(prefers-reduced-motion:no-preference){
+.exchange .merchant{animation:cloakOpen .3s ease-out}
+@keyframes cloakOpen{from{clip-path:inset(0 23%)}to{clip-path:inset(0)}}
+}
+.secret .bubble strong{text-wrap:balance}
