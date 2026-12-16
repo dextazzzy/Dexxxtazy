@@ -91,7 +91,9 @@ function render(){
   const key=location.hash.split('/')[3]
   prize=Object.hasOwn(products,key)?key:'phones'
  }
+ if([8,9,10].includes(id)&&received.has(favorite))return location.replace('#/screen/tf-18')
  root.innerHTML=view(id)
+ if(id===8||id===9)guideFocus()
  if(id===7)root.querySelector('header button').dataset.a='11'
  applySeason()
  if(id===5)for(let k=1;k<=step;k++)advanceGift(k)
@@ -106,22 +108,50 @@ root.onclick=e=>{
  let a=e.target.closest('[data-a]')?.dataset.a
  if(e.target.matches('.shade'))return root.querySelector('.shade .close')?.click()
  if(!a||num()!==id)return
- if(a.startsWith('job')){chosen=+a.slice(3);return go(19)}
+ if(id===8&&a==='tasks')return go(9)
+ if(id===10&&a.startsWith('save')&&!received.has(favorite)){
+  chosen=favorite
+  savedCourse=courses[+a.slice(4)][1]
+  award()
+  return location.replace('#/screen/tf-21')
+ }
+ if(a.startsWith('job')){chosen=+a.slice(3);return go(chosen===favorite?10:19)}
  if(+a===12&&money<100)return go(14)
  if(+a)return go(+a)
  if(a==='+'||a==='-'){q+=a==='+'?1:-1;return render()}
  action(a)
 }
-onhashchange=()=>{id=num();if(id===12)purchaseLocked=false;step=phase||1;q=Math.max(1,Math.min(2,Math.floor(money/price)));render()}
+onhashchange=()=>{const one=id===21&&chosen===favorite;id=num();if(id===12)purchaseLocked=false;step=phase||1;q=one?1:Math.max(1,Math.min(2,Math.floor(money/price)));render()}
 onkeydown=e=>{if(e.key==='Escape')root.querySelector('.shade .close, .close, header button')?.click()
  if(e.key==='Enter'&&e.target.matches('[role=button]'))e.target.click()}
 
 
+
+const courses=[
+ ['play','Йога для начинающих','Здоровье и движение'],
+ ['book','Английский для путешествий','Иностранные языки'],
+ ['star','Основы фотографии','Творчество']
+]
 function tour(n){
-const hints=['Выполняй задания и копи алмазы','Следи за отбором в эфире','Посмотри все подарки']
-const tips=n===9?`<div class="hints">${hints.map(t=>`<b>${t}</b>`).join('')}</div>`:`<section class="speech"><strong>${n===8?'Добро пожаловать на ТуторФест!':'Твой первый билет уже здесь!'}</strong><p>${n===8?'Я покажу, где искать задания, призы и твои билеты.':'Нажми на счётчик, чтобы увидеть все свои билеты и их номера.'}</p></section>${cat}`
-return cabinet()+`<div class="shade guide">${close(7)}${tips}<footer>${dots(n-7)}${next(n===10?7:n+1,n===10?'Понятно':'Далее')}</footer></div>`
+ if(n===10)return page('Выбери курс',`<section class="pick"><div>${dots(3)}<h1>Что тебе<br>интересно?</h1><p>Нажми на сердечко рядом с любым курсом.</p></div>${cat}</section>`+
+ courses.map(([symbol,title,category],i)=>card(icon(symbol),title,category,'',btn('save'+i,icon('heart'),'heart','Добавить в избранное: '+title))).join('')+
+ `<aside>${gem}<b>+${price} алмазов — хватит на билет</b></aside>`,18)
+ const intro=n===8
+ const content=intro?cabinet():tasksView(false)
+ const tip=intro?'Пришло время выполнить твоё первое задание!':'Добавь любой курс в избранное'
+ const text=intro?'Нажми на раздел «Задания».':'Нажми «Выбрать курс».'
+ return content+`<div class="coach">${close(intro?7:18)}<section class="bubble" id="instruction">${dots(n-7)}<strong>${tip}</strong><p>${text}</p></section>${cat}</div>`
 }
+function guideFocus(){
+ const target=root.querySelector(id===8?'nav [data-a="tasks"]':'.job:first-child')
+ target.classList.add('spotlight')
+ const action=id===8?target:target.querySelector('button')
+ action.setAttribute('aria-describedby','instruction')
+ for(const node of root.querySelectorAll('[data-a]')){
+  if(node!==action&&!node.closest('.coach'))node.inert=true
+ }
+}
+
 function returnHome(last=false){
 return home().replace(/<section class="promo scene">[\s\S]*?<\/section>/,`<section class="return scene"><small>${icon('gift')} ТуторФест</small><h1>${last?'До отбора<br><span>3 дня</span>':'Снова на<br><span>ТуторФест!</span>'}</h1><p>${last?'Загляни в кабинет и проверь свои билеты.':'Выполняй задания и получай больше билетов.'}</p>${last?car:cat}${next(7,'В кабинет')}</section>`)
 }
@@ -164,7 +194,7 @@ function rest(n){
 switch(n){
 case 18:return available().length?tasksView(false):rest(22)
 case 19:return taskPage()
-case 21:return sheet(gem,'+'+task()[3]+' алмазов','За задание «'+task()[1]+'». Теперь на балансе '+money+' алмазов.',next(12,'Купить билеты')+link(available().length?18:22,'К заданиям'),available().length?18:22,rest(18))
+case 21:return sheet(gem,'+'+task()[3]+' алмазов',(chosen===favorite?'Курс «'+savedCourse+'» в избранном.':'За задание «'+task()[1]+'».')+' Теперь на балансе '+money+' алмазов.',next(12,chosen===favorite?'Купить билет за '+price+' алмазов':'Купить билеты')+link(available().length?18:22,'К заданиям'),available().length?18:22,rest(18))
 case 22:return page('Задания',panel(cat,'Все задания выполнены','Сейчас новых заданий нет. Загляни в кабинет, чтобы проверить свой баланс.')+next(7,'В кабинет'))
 case 23:return catalog()
 case 24:return prizePage('car')
@@ -197,7 +227,7 @@ function startSeason(){
  stage=27
  newSeason=true
  count=0
- received.clear()
+ received.clear();savedCourse=''
  location.replace('#/screen/tf-07')
 }
 function applySeason(){
@@ -294,22 +324,26 @@ const challenges=[
  ['tasks','Пройди тест','Проверь свои знания',60,'Начать'],
  ['play','Сделай разминку','Удели себе пять минут',40,'Начать'],
  ['book','Изучи новый раздел','Выбери интересную тему',50,'Выбрать'],
- ['star','Оцени приложение','Расскажи о впечатлениях',50,'Оценить']
+ ['star','Оцени приложение','Расскажи о впечатлениях',50,'Оценить'],
+ ['heart','Добавь курс в избранное','Выбери любой курс',price,'Выбрать курс']
 ]
+const favorite=challenges.length-1
+let savedCourse=''
+paths.heart='M12 21 3 12C-3 5 7-1 12 6 17-1 27 5 21 12Z'
 Object.assign(paths,{share:'M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',star:'M12 2l3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1z',phone:'M6 2h12v20H6zM11 18h2'})
 let chosen=0,received=new Set(),prize='phones'
 const task=()=>challenges[chosen]
-const available=()=>challenges.map((_,i)=>i).filter(i=>!received.has(i))
+const available=()=>[favorite,...challenges.slice(0,favorite).map((_,i)=>i)].filter(i=>!received.has(i))
 function taskRow(i){
  const [symbol,title,desc,value,label,v,total]=challenges[i]
- if(received.has(i))return `<article class="job finished"><em>${icon(symbol)}</em><div><b>${title}</b><p>Награда на балансе</p></div><span>✓ Выполнено</span></article>`
+ if(received.has(i))return `<article class="job finished"><em>${icon(symbol)}</em><div><b>${title}</b><p>${i===favorite?'«'+savedCourse+'»':'Награда на балансе'}</p></div><span>✓ Выполнено</span></article>`
  return `<article class="job"><em>${icon(symbol)}</em><div><b>${title}</b><p>${desc}</p>${total?`<div class="mini"><progress max="${total}" value="${v}"></progress>${v}/${total}</div>`:''}</div><section><b>${gem}+${value}</b>${btn('job'+i,v?'Продолжить':label,'miniBtn')}</section></article>`
 }
 function tasksView(short){
  const list=short?available():[...Array.from(received).reverse(),...available()]
  const intro=short?`<div class="funds">${gem}<div><strong>${money} алмазов</strong><p>100 алмазов = 1 билет</p></div></div><h2>Доступные задания</h2>`:
  `<section class="earn"><div><small>${gem} ${money} алмазов</small><h1>Зарабатывай<br>алмазы</h1><p>Выбирай задания и получай<br>алмазы за активность</p></div>${box}</section>`
- return page(short?'Мои алмазы':'Задания',intro+(list.length?`<div class="jobs">${list.slice(0,short?4:10).map(taskRow).join('')}</div>`:'<p>Все задания выполнены</p>')+(short?next(18,'Все задания'):list.length>5?'<p class="scrollTip">Всего заданий — '+list.length+' · Листай вниз ↓</p>':''))
+ return page(short?'Мои алмазы':'Задания',intro+(list.length?`<div class="jobs">${list.slice(0,short?4:list.length).map(taskRow).join('')}</div>`:'<p>Все задания выполнены</p>')+(short?next(18,'Все задания'):list.length>5?'<p class="scrollTip">Всего заданий — '+list.length+' · Листай вниз ↓</p>':''))
 }
 function taskPage(){
  const [symbol,title,desc,value,label,v,total]=task()
@@ -353,6 +387,7 @@ function purchaseSummary(){
 }
 
 
+if(id===21){chosen=favorite;savedCourse=courses[0][1]}
 if([21,37].includes(id))award()
 if(id===22)received=new Set(available())
 render()

@@ -19,21 +19,13 @@ em img{width:38px}
 
 em .diamond{transform:none;width:46px}
 
-.guide{background:#170938b8;backdrop-filter:none;display:block;z-index:3}.guide footer{position:absolute;left:24px;right:24px;bottom:36px;display:flex;align-items:center;justify-content:space-between}.guide .cta{width:156px;border:1px solid white}.guide .lit{background:#be86ff}
-.speech,.hints b{background:white;color:var(--ink);padding:20px;border-radius:24px;position:absolute;left:74px;right:18px;top:34%}.speech strong{color:var(--purple)}.speech p{margin-top:8px}
-.guide .cat{position:absolute;width:196px;top:52%;left:5%}
-.s9 nav,.s10 .row>div+div{position:relative;z-index:4;pointer-events:none;box-shadow:0 0 0 3px #bd8bff,0 0 22px #d8b5ff;border-radius:20px;background:white}
-.s9 nav{background:none;box-shadow:none}.s9 .tile{box-shadow:0 0 0 2px #bd8bff,0 0 18px #b978ff}
-.hints{position:absolute;top:430px;left:16px;right:16px;display:flex;gap:8px}.hints b{position:relative;inset:auto;flex:1;padding:12px 6px;font-size:14px;text-align:center;border-radius:16px}
-.hints b:after,.speech:after{content:"";position:absolute;bottom:-8px;left:45%;border:10px solid white;transform:rotate(45deg)}
-.s10 .speech{top:500px;left:118px}.s10 .speech:after{bottom:auto;top:-7px;left:60%}.s10 .cat{width:140px;top:600px;left:0}
 .return{text-shadow:none;color:var(--ink);text-align:left;padding:20px;background-image:linear-gradient(90deg,white 25%,transparent 90%),url(references/approved/assets/festival.png)}
 .return small{margin:0;color:white}.return .cat{width:44%;right:0;bottom:74px}.return p{width:56%;font-size:15px}.return .cta{margin-top:24px}.return .car{width:50%;right:4px;bottom:99px}.return h1{font-size:30px}
 .panel{background:white;border-radius:24px;padding:24px 18px;text-align:center;margin-bottom:16px}.panel>img{width:110px;height:90px;object-fit:contain}.panel h1{font-size:25px}.panel p{line-height:1.45}
 aside .diamond{transform:none}.extra aside{margin:16px 0}.extra aside img,.s17 aside img{width:29px}
 article>img{width:24px}.s17 aside{margin:0}.s17 article>img{transform:none}
 
-.s8 .hero .cat,.s10 .hero .cat{visibility:hidden}.s8 .speech:after{left:21%}
+
 
 .task,.meter{padding:20px;border-radius:20px;background:white;margin-bottom:16px}
 .task small{margin:0;color:var(--purple);background:var(--soft)}.task small img{width:26px;transform:none}.task .meter{padding:20px 0 8px}
@@ -111,3 +103,28 @@ article.job{margin:0;padding:12px 10px;gap:9px;border-radius:16px;min-height:92p
 
 .burst .cta{margin-top:auto;flex-shrink:0}.burst p{line-height:1.4}.burst .close{z-index:2}
 @media(max-width:370px){.burst{padding-inline:14px;height:480px}.burst h1{font-size:23px}.burst p{font-size:15px}}
+
+.coach{position:absolute;inset:0;z-index:3;background:#170938bb}
+.coach .close{background:#fff}
+.bubble{position:absolute;background:white;padding:20px;border-radius:24px;left:16px;right:36px}
+.bubble .steps,.pick .steps{justify-content:flex-start;margin-bottom:14px}
+.bubble strong{display:block;line-height:1.15;color:var(--purple)}
+.bubble p{margin-top:8px;color:var(--ink)}
+.bubble:before{content:"";width:20px;height:20px;background:white;position:absolute;transform:rotate(45deg)}
+.coach .cat{position:absolute;width:150px}
+.s8 .hero .cat{visibility:hidden}
+.s8 .bubble{bottom:303px}.s8 .bubble:before{bottom:-9px;left:45px}
+.s8 .coach .cat{bottom:454px;left:25px}
+.spotlight{position:relative;z-index:4;box-shadow:0 0 0 3px #bb89ff,0 0 24px #b26aff}
+.s9 .jobs{overflow:visible;max-height:500px}.s9 .job:nth-child(n+6){display:none}
+.s9 .bubble{top:411px;right:16px;left:55px}.s9 .bubble:before{top:-9px;right:55px}
+.s9 .coach .cat{top:565px;right:25px}
+.s9 .job,.s18 .job,.s16 .job,.s21 .job{min-width:0}
+.pick{position:relative;border-radius:24px;background:linear-gradient(120deg,white,#eee5ff);padding:22px 16px;margin-bottom:18px}
+.pick>div{width:62%}.pick .cat{position:absolute;width:43%;bottom:13px;right:0}
+.pick h1{font-size:27px}.pick p{font-size:15px}
+.heart{height:44px;width:44px;flex-shrink:0;border-radius:50%;color:var(--purple);background:var(--soft)}
+.heart:hover svg,.heart:active svg{fill:currentColor}.s10 aside{font-size:14px}.s10 aside img{width:29px}
+@media(max-width:365px){.bubble strong{font-size:19px}.bubble p{font-size:14px}.s10 article{padding:12px;gap:8px}.s10 article em{width:36px}.s9 .bubble{left:18px}}
+
+.job [data-a="job10"]{width:110px}.s9 .coach .cat{top:556px}.s10 aside{padding:8px;text-align:center}
