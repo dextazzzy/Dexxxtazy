@@ -177,3 +177,64 @@ article.job{margin:0;padding:12px 10px;gap:9px;border-radius:16px;min-height:92p
 .s8.ticketWelcome .closingCoach .cta{top:504px}
 .s8:not(.ticketWelcome) .coach .cat{bottom:506px}
 .s9 .coach .cat{top:610px}
+
+/* Keep actions above expanded browser controls, including the iOS home indicator. */
+@media (max-width: 600px), (max-height: 843px) {
+  :root{--safe:env(safe-area-inset-bottom,0px);--room:calc(100svh - var(--safe))}
+  main{min-height:min(844px,100dvh);padding-bottom:calc(24px + var(--safe))}
+  main:has(>.shade){height:100dvh;min-height:0;overflow:hidden}
+  main>.shade{height:100dvh;overflow:auto;padding-top:8px}
+  .shade>.sheet{margin-top:auto;min-height:min(454px,90svh);padding-bottom:calc(28px + var(--safe))}
+  .shade>.extra{min-height:0}
+  .shade.reveal{padding-block:8px calc(8px + var(--safe))}
+  .reveal .burst{margin-block:auto}
+  .exploring .pair+.cta{position:sticky;bottom:calc(14px + var(--safe));z-index:2}
+}
+@media(max-height:843px){
+  .welcome{height:clamp(168px,calc(var(--room) - 338px),422px)}
+  .welcome .cat{width:auto;height:76%;bottom:34px;left:50%;transform:translateX(-50%)}
+  .welcome .gift-box{width:min(32%,17svh);bottom:32px}
+  .intro{min-height:calc(100dvh + 32px - clamp(168px,calc(var(--room) - 338px),422px));padding-block:18px 20px}
+  .intro h1,.s3 .intro h1{margin:16px 0 12px}
+  .intro>p+.cta{margin-top:24px}
+  .s3 .intro article{padding-block:7px}
+  .s3 .intro article+article{margin-top:8px}
+  .s8:not(.ticketWelcome),.closingTour:not(.won){
+    --lift:clamp(0px,calc(790px - var(--room)),204px)
+  }
+  :is(.s8:not(.ticketWelcome),.closingTour:not(.won)) .hero{height:calc(320px - var(--lift))}
+  :is(.s8:not(.ticketWelcome),.closingTour:not(.won)) .hero .car{max-height:55%;object-fit:contain}
+  .s8:not(.ticketWelcome) .bubble{bottom:auto;top:calc(548px - var(--lift));transform:translateY(-100%);right:16px}
+  .s8:not(.ticketWelcome) .coach .cat{bottom:auto;top:calc(166px - var(--lift)*.72);width:clamp(84px,20svh,145px)}
+  .closingTour:not(.won) .closingCoach .cta{top:calc(682px - var(--lift))}
+  .closingTour:not(.won) .bubble{top:calc(266px - var(--lift)*.7)}
+  .closingTour:not(.won) .closingCoach .cat{top:calc(94px - var(--lift)*.4);width:calc(160px - var(--lift)*.3);left:50%;transform:translateX(-50%)}
+  .s9 .coach .cat{top:596px;width:clamp(0px,calc(var(--room) - 610px),140px)}
+  .s9 .job:nth-child(n+4){display:none}
+  .s10 .pick{padding-block:14px}
+  .s10 article{padding-block:10px}
+  .s10 article+article{margin-top:10px}
+  .s10 aside{margin-top:12px}
+}
+@media(max-height:625px){
+  .intro p{font-size:14px}
+  .intro h1,.s3 .intro h1{font-size:25px;margin-block:10px}
+  .intro>p+.cta{margin-top:14px}
+  .bubble{padding:14px}
+  .bubble strong{font-size:19px}
+  .bubble p{font-size:14px}
+  .afterJob .cat{margin-top:42px;width:150px}
+  .merchant{width:242px}
+  .s9 .bubble{top:390px}
+  .s9 .coach .cat{display:none}
+  .sheet .receipt{margin-block:12px}
+  .sheet .receipt>div{padding-block:10px}
+  .sheet .stub,.sheet .stub img{width:54px;height:54px}
+}
+@media(max-height:625px){
+  :is(.s8.ticketWelcome,.won,.exchange) .hero{height:276px}
+  :is(.s8.ticketWelcome,.won) .closingCoach .cta{top:460px}
+  .won .bubble{top:193px}
+  .won .closingCoach .cat{top:52px}
+  .exchange .merchant{margin-top:32px;width:215px}
+}
