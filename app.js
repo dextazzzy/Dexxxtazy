@@ -30,7 +30,7 @@ const cabinet=()=>`<header>${btn('01',icon('back'),'round','Назад')}<strong
 <div class="timer">До отбора <i></i><b>89 д</b><b>14 ч</b><b>32 м</b></div></section>
 <section class="wallet"><div class="row"><div role="button" tabindex="0" data-a="16">${gem}<div>Алмазы<strong>${money}</strong></div></div><div role="button" tabindex="0" data-a="15">${ticket}<div>Билеты<strong>${count}</strong></div></div></div>
 ${money>=price?btn('12','Купить билеты'):btn('tasks','К заданиям')}</section>
-<nav>${[['tasks','Задания'],['cup','Итоги'],['gift','Призы']].map(([k,t])=>btn(k,icon(k)+t,'tile')).join('')}</nav>`
+<nav>${[['tasks','Задания'],['gift','Призы'],['cup','Итоги']].map(([k,t])=>btn(k,icon(k)+t,'tile')).join('')}</nav>`
 const modal=()=>`<div class="shade"><section role="dialog" aria-label="Покупка билетов" class="sheet">${close('07')}<div class="stub">${ticket}</div><h1>Купить билеты</h1><p>1 билет = ${price} алмазов</p>
 <section class="receipt"><div>Твой баланс<b>${money} ${gem}</b></div>
 <div>Количество<div class="counter">${btn('-', '−','round','Уменьшить')}<strong>${q}</strong>${btn('+','+','round','Увеличить')}</div></div>
@@ -418,7 +418,7 @@ function rewardWindow(){
 }
 function cabinetCoach(mode){
  const offer=mode==='exchange'
- if(mode==='secret')return cabinet()+`<div class="coach afterJob">${close(7)}<div class="merchant"><img src="assets/mascot-secret.png" alt="Кот придерживает закрытый плащ"></div><section class="bubble"><strong>Пс-с… Хочешь, покажу кое‑что?</strong></section>${btn('reveal','Что? 😳','cta')}</div>`
+ if(mode==='secret')return cabinet()+`<div class="coach afterJob">${close(7)}<div class="merchant"><img src="assets/mascot-secret.png" alt="Кот придерживает закрытый плащ"></div><section class="bubble"><strong>Пс-с… А хочешь, покажу ЕЩЁ кое‑что?</strong></section>${btn('reveal','Что? 😳','cta')}</div>`
  const portrait=offer?`<div class="merchant"><img src="assets/mascot-merchant.png" alt="Кот показывает билетики на подкладке плаща">${ticket.repeat(4)}</div>`:cat
  const speech=offer?`<strong>Не бойся! Алмазики есть?</strong><p>У меня тут билетики. По ${price} алмазов за штуку. Ну что, по лапам?</p>`:
  `<strong>Отличное начало!</strong><p>Первое задание выполнено, награда у тебя! Заглядывай в «Задания» почаще — там постоянно появляются новые!</p>`
