@@ -163,7 +163,7 @@ function tour(n){
  `<aside>${gem}<b>+${price} алмазов — хватит на билет</b></aside>`,18)
  if(n===8&&tourStep()!=='tasks'){
   root.classList.add('ticketWelcome')
-  return cabinet()+`<div class="coach closingCoach">${close(7)}<section class="bubble" id="instruction"><strong>Добро пожаловать на ТуторФест!</strong><p>Твой первый билет уже здесь! Чем больше у тебя билетов, тем больше шансов на победу.</p></section>${cat}${btn('howMore','А как получить ещё?')}</div>`
+  return cabinet()+`<div class="coach closingCoach">${close(7)}<section class="bubble" id="instruction"><strong>Ну вот мы и добрались до ТуторФеста!</strong><p>Видишь? Твой первый билет уже здесь! А чем больше у тебя билетов, тем больше шансов на победу.</p></section>${cat}${btn('howMore','А как получить ещё?')}</div>`
  }
  const intro=n===8
  const content=intro?cabinet():tasksView(false)
