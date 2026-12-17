@@ -67,7 +67,7 @@ function advanceGift(k){
  }
  if(k===4)dialog.insertAdjacentHTML('beforeend',Array.from({length:20},(_,j)=>`<u style="left:${4+j*4.8}%;top:${9+(j*47)%42}%;transform:rotate(${j*43}deg)"></u>`).join(''))
  if(k===5)dialog.insertAdjacentHTML('beforeend','<h1>Твой первый билет!</h1>')
- if(k===6)dialog.insertAdjacentHTML('beforeend','<p>Мы дарим тебе первый билет. Он уже участвует в розыгрыше призов ТуторФеста!</p>'+next(8,'Перейти в кабинет'))
+ if(k===6)dialog.insertAdjacentHTML('beforeend','<p>Мы дарим тебе первый билет. Он уже участвует в розыгрыше автомобиля!</p>'+next(8,'В кабинет'))
  if(!phase&&k<6) timer=setTimeout(()=>advanceGift(k+1),[0,650,700,700,650,650][k])
 }
 
@@ -132,6 +132,7 @@ root.onclick=e=>{
  if(a==='showTickets')return location.replace('#/screen/tf-07/secret')
  if(a==='reveal')return location.replace('#/screen/tf-07/exchange')
  if(lessonMode&&+a===7)return location.replace('#/screen/tf-07')
+ if(id===8&&(a==='howMore'||a==='15'))return location.hash='/screen/tf-08/tasks'
  if(id===8&&a==='tasks')return go(9)
  if(id===10&&a.startsWith('save')&&!received.has(favorite)){
   chosen=favorite
@@ -160,14 +161,18 @@ function tour(n){
  if(n===10)return page('Выбери курс',`<section class="pick"><div>${dots(3)}<h1>Что тебе<br>интересно?</h1><p>Нажми на сердечко рядом с любым курсом.</p></div>${cat}</section>`+
  courses.map(([symbol,title,category],i)=>card(icon(symbol),title,category,'',btn('save'+i,icon('heart'),'heart','Добавить в избранное: '+title))).join('')+
  `<aside>${gem}<b>+${price} алмазов — хватит на билет</b></aside>`,18)
+ if(n===8&&tourStep()!=='tasks'){
+  root.classList.add('ticketWelcome')
+  return cabinet()+`<div class="coach closingCoach">${close(7)}<section class="bubble" id="instruction"><strong>Добро пожаловать на ТуторФест!</strong><p>Твой первый билет уже здесь! Чем больше у тебя билетов, тем больше шансов на победу.</p></section>${cat}${btn('howMore','А как получить ещё?')}</div>`
+ }
  const intro=n===8
  const content=intro?cabinet():tasksView(false)
- const tip=intro?'Пришло время выполнить твоё первое задание!':'Добавь любой курс в избранное'
- const text=intro?'Нажми на раздел «Задания».':'Нажми «Выбрать курс».'
+ const tip=intro?'Сейчас покажу!':'Пришло время выполнить твоё первое задание!'
+ const text=intro?'Выполняй задания, получай алмазы и обменивай их на билеты. Давай попробуем вместе! Нажми «Задания».':'Добавь любой курс в избранное. Нажми «Выбрать курс».'
  return content+`<div class="coach">${close(intro?7:18)}<section class="bubble" id="instruction">${dots(n-7)}<strong>${tip}</strong><p>${text}</p></section>${cat}</div>`
 }
 function guideFocus(){
- const target=root.querySelector(id===8?'nav [data-a="tasks"]':'.job:first-child')
+ const target=root.querySelector(root.classList.contains('ticketWelcome')?'.wallet [data-a="15"]':id===8?'nav [data-a="tasks"]':'.job:first-child')
  target.classList.add('spotlight')
  const action=id===8?target:target.querySelector('button')
  action.setAttribute('aria-describedby','instruction')
