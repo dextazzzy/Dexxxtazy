@@ -421,19 +421,19 @@ function cabinetCoach(mode){
  if(mode==='secret')return cabinet()+`<div class="coach afterJob">${close(7)}<div class="merchant"><img src="assets/mascot-secret.png" alt="Кот придерживает закрытый плащ"></div><section class="bubble"><strong>Пс-с… Хочешь, покажу кое‑что?</strong></section>${btn('reveal','Что? 😳','cta')}</div>`
  const portrait=offer?`<div class="merchant"><img src="assets/mascot-merchant.png" alt="Кот показывает билетики на подкладке плаща">${ticket.repeat(4)}</div>`:cat
  const speech=offer?`<strong>Не бойся! Алмазики есть?</strong><p>У меня тут билетики. По ${price} алмазов за штуку. Ну что, по лапам?</p>`:
- `<strong>Отличное начало!</strong><p>Первое задание позади, награда уже у тебя. Заглядывай в «Задания» почаще — там постоянно появляются новые!</p>`
- return cabinet()+`<div class="coach afterJob">${close(7)}${portrait}<section class="bubble" id="instruction">${speech}</section>${offer?'':btn('showTickets','А что делать с алмазами?','cta')}</div>`
+ `<strong>Отличное начало!</strong><p>Первое задание выполнено, награда у тебя! Заглядывай в «Задания» почаще — там постоянно появляются новые!</p>`
+ return cabinet()+`<div class="coach afterJob">${close(7)}${portrait}<section class="bubble" id="instruction">${speech}</section>${offer?'':btn('showTickets','Спасибо! 😊','cta')}</div>`
 }
 function highlightCabinet(){
  const offer=lessonMode==='exchange'
  root.classList.add(lessonMode)
- if(lessonMode==='secret'){
+ if(!offer){
   for(const node of root.querySelectorAll('[data-a]'))if(!node.closest('.coach'))node.inert=true
   return
  }
- const focus=root.querySelector(offer?'.wallet':'nav [data-a="tasks"]')
+ const focus=root.querySelector('.wallet')
  focus.classList.add('spotlight')
- const action=offer?focus.querySelector('button'):focus
+ const action=focus.querySelector('button')
  action.setAttribute('aria-describedby','instruction')
  for(const node of root.querySelectorAll('[data-a]')){
   if(node!==action&&!node.closest('.coach'))node.inert=true

@@ -150,7 +150,7 @@ article.job{margin:0;padding:12px 10px;gap:9px;border-radius:16px;min-height:92p
 
 .afterJob .cta{position:absolute;top:688px;width:calc(100% - 36px);margin:0}
 .secret .hero .cat{visibility:hidden}
-.secret .afterJob .cta{position:static;width:100%;margin-top:16px}
+:is(.praise,.secret) .afterJob .cta{position:static;width:100%;margin-top:16px}
 .secret .bubble{text-align:center}
 @media(prefers-reduced-motion:no-preference){
 .exchange .merchant{animation:cloakOpen .3s ease-out}
